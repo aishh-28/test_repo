@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Tracker Dashboard</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #e8edf5;
+  color: #344054;
+  padding: 25px;
+}
+
+.container {
+  max-width: 1150px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.logo span { color: #3185e7; }
+
+.subtitle {
+  color: #929eae;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.connection {
+  padding: 12px 20px;
+  border-radius: 30px;
+  color: #16a36a;
+  font-size: 13px;
+  font-weight: bold;
+  box-shadow: 5px 5px 10px #cbd2dc,
+             -5px -5px 10px #fff;
+}
+
+h2 {
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.card {
+  padding: 25px;
+  border-radius: 22px;
+  background: #e8edf5;
+  box-shadow: 8px 8px 18px #cbd2dc,
+             -8px -8px 18px #fff;
+}
+
+.metric-label {
+  font-size: 13px;
+  color: #8c99aa;
+  margin-bottom: 15px;
+}
+
+.metric-value {
+  font-size: 32px;
+  font-weight: 750;
+  color: #2879d1;
+}
+
+.metric-unit {
+  font-size: 13px;
+  color: #929eae;
+}
+
+.metric-icon {
+  font-size: 25px;
+  margin-bottom: 15px;
+}
+
+.status-box {
+  padding: 16px;
+  border-radius: 15px;
+  box-shadow: inset 5px 5px 9px #cbd2dc,
+              inset -5px -5px 9px #fff;
+  margin-bottom: 12px;
+}
+
+.status-green { color: #169b65; }
+.status-blue { color: #2879d1; }
+
+.controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+button {
+  border: none;
+  border-radius: 14px;
+  padding: 14px 23px;
+  background: #e8edf5;
+  color: #536176;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 5px 5px 10px #cbd2dc,
+             -5px -5px 10px #fff;
+}
+
+button.active {
+  color: #2879d1;
+  box-shadow: inset 4px 4px 8px #cbd2dc,
+              inset -4px -4px 8px #fff;
+}
+
+button:hover {
+  color: #2879d1;
+}
+
+.slider-row {
+  margin: 25px 0;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.slider-value {
+  color: #2879d1;
+  font-weight: bold;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: #3185e7;
+  cursor: pointer;
+}
+
+.chart {
+  height: 180px;
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  padding: 15px 5px 0;
+}
+
+.bar {
+  flex: 1;
+  border-radius: 8px 8px 2px 2px;
+  background: linear-gradient(180deg,#57a4f5,#2879d1);
+  min-height: 8px;
+  box-shadow: 3px 3px 7px #cbd2dc;
+  transition: height .4s;
+}
+
+.chart-label {
+  display: flex;
+  justify-content: space-around;
+  color: #929eae;
+  font-size: 11px;
+  margin-top: 10px;
+}
+
+.footer {
+  text-align: center;
+  padding: 25px;
+  color: #9aa5b5;
+  font-size: 12px;
+}
+
+@media(max-width:700px) {
+  body { padding: 15px; }
+  .grid { grid-template-columns: 1fr; }
+  .metric-value { font-size: 28px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div>
+    <div class="logo">☀ SOLAR<span>TRACKER</span></div>
+    <div class="subtitle">SMART SOLAR MONITORING SYSTEM</div>
+  </div>
+  <div class="connection">● ESP8266 ONLINE</div>
+</header>
+
+<h2>Energy Overview</h2>
+
+<div class="grid">
+
+  <div class="card">
+    <div class="metric-icon">☀️</div>
+    <div class="metric-label">SOLAR VOLTAGE</div>
+    <div class="metric-value" id="voltage">5.42</div>
+    <div class="metric-unit">Volts (V)</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-icon">⚡</div>
+    <div class="metric-label">GENERATED CURRENT</div>
+    <div class="metric-value" id="current">48.5</div>
+    <div class="metric-unit">Milliamps (mA)</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-icon">🔋</div>
+    <div class="metric-label">SOLAR POWER</div>
+    <div class="metric-value" id="power">262.9</div>
+    <div class="metric-unit">Milliwatts (mW)</div>
+  </div>
+
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <h2>Tracking Status</h2>
+    <div class="status-box status-green" id="light">
+      ☀️ Light detected
+    </div>
+    <div class="status-box status-blue" id="servo">
+      ● Servos holding position
+    </div>
+    <div class="status-box">
+      Tracking angle: <b id="tracking">90°</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Operating Mode</h2>
+    <div class="controls">
+      <button id="auto" class="active" onclick="setMode('auto')">
+        AUTO MODE
+      </button>
+      <button id="manual" onclick="setMode('manual')">
+        MANUAL MODE
+      </button>
+    </div>
+    <div class="status-box" id="modeText">
+      Automatic solar tracking enabled
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>System Information</h2>
+    <div class="status-box">Controller: ESP8266 ESP-12E</div>
+    <div class="status-box">Current sensor: ACS712 30A</div>
+    <div class="status-box">Tracking sensors: LDR</div>
+    <div class="status-box">Motors: 2 × SG90</div>
+  </div>
+
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <h2>Servo Control Panel</h2>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        Servo 1
+        <span class="slider-value" id="angle1Text">90°</span>
+      </div>
+      <input type="range" id="angle1" min="20" max="160"
+        value="90" oninput="changeAngle(1)">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        Servo 2
+        <span class="slider-value" id="angle2Text">90°</span>
+      </div>
+      <input type="range" id="angle2" min="20" max="160"
+        value="90" oninput="changeAngle(2)">
+    </div>
+
+    <button onclick="resetAngles()">RESET ANGLES</button>
+  </div>
+
+  <div class="card">
+    <h2>Solar Performance</h2>
+    <div class="metric-label">RECENT POWER READINGS · DEMO</div>
+    <div class="chart" id="chart">
+      <div class="bar" style="height:40%"></div>
+      <div class="bar" style="height:55%"></div>
+      <div class="bar" style="height:48%"></div>
+      <div class="bar" style="height:75%"></div>
+      <div class="bar" style="height:60%"></div>
+      <div class="bar" style="height:90%"></div>
+      <div class="bar" style="height:70%"></div>
+    </div>
+    <div class="chart-label">
+      <span>1</span><span>2</span><span>3</span>
+      <span>4</span><span>5</span><span>6</span><span>7</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  SOLAR TRACKER DASHBOARD · ESP8266
+  <br><br>
+  Visual demonstration — readings are simulated
+</div>
+
+</div>
+
+<script>
+let mode = 'auto';
+
+function setMode(m) {
+  mode = m;
+
+  document.getElementById('auto').classList.toggle(
+    'active', m === 'auto');
+  document.getElementById('manual').classList.toggle(
+    'active', m === 'manual');
+
+  document.getElementById('modeText').innerText =
+    m === 'auto'
+    ? 'Automatic solar tracking enabled'
+    : 'Manual servo control enabled';
+}
+
+function changeAngle(n) {
+  if (mode !== 'manual') setMode('manual');
+
+  const value = document.getElementById('angle' + n).value;
+
+  document.getElementById('angle' + n + 'Text').innerText =
+    value + '°';
+
+  document.getElementById('tracking').innerText = value + '°';
+}
+
+function resetAngles() {
+  document.getElementById('angle1').value = 90;
+  document.getElementById('angle2').value = 90;
+  changeAngle(1);
+  changeAngle(2);
+}
+
+// Simulated dashboard readings
+setInterval(() => {
+  document.getElementById('voltage').innerText =
+    (5.4 + Math.random() * 0.1).toFixed(2);
+
+  document.getElementById('current').innerText =
+    (45 + Math.random() * 8).toFixed(1);
+
+  document.getElementById('power').innerText =
+    (parseFloat(document.getElementById('voltage').innerText) *
+    parseFloat(document.getElementById('current').innerText)).toFixed(1);
+
+}, 2000);
+</script>
+
+</body>
+</html>
